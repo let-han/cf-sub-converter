@@ -9,6 +9,8 @@ import { adaptNodeToTarget } from './adapters/target';
 
 export { nodeToClashProxy, nodeToSingBoxOutbound };
 
+export const DEFAULT_CLASH_TEST_URL = 'https://cp.cloudflare.com/generate_204';
+
 export type GroupType = 'hybrid' | 'area' | 'country';
 
 /**
@@ -18,7 +20,7 @@ export function toClashMeta(
   nodes: NodeEnvelope[],
   customTemplateYaml?: string,
   preset: string = 'standard',
-  testUrl: string = 'https://cp.cloudflare.com/generate_204',
+  testUrl: string = DEFAULT_CLASH_TEST_URL,
   groupType: GroupType = 'hybrid'
 ): string {
   let config: any = null;
@@ -58,6 +60,15 @@ export function toClashMeta(
   }
 
   const proxyNames = proxies.map(p => p.name);
+  const urlTestOptions = {
+    type: 'url-test',
+    url: testUrl,
+    interval: 300,
+    tolerance: 50,
+    lazy: true,
+    // 内置端点以 204 表示成功，自定义端点的成功状态由使用者决定。
+    ...(testUrl === DEFAULT_CLASH_TEST_URL ? { 'expected-status': '204' } : {})
+  };
 
   const presetTokens = (Array.isArray(preset) ? preset : String(preset || '').split(/[,|]/))
     .map(p => p.trim().toLowerCase())
@@ -93,11 +104,7 @@ export function toClashMeta(
       featureGroupNames.push(name);
       featureGroups.push({
         name,
-        type: 'url-test',
-        url: testUrl,
-        interval: 300,
-        tolerance: 50,
-        lazy: true,
+        ...urlTestOptions,
         proxies: iplcProxies
       });
     }
@@ -107,11 +114,7 @@ export function toClashMeta(
       featureGroupNames.push(name);
       featureGroups.push({
         name,
-        type: 'url-test',
-        url: testUrl,
-        interval: 300,
-        tolerance: 50,
-        lazy: true,
+        ...urlTestOptions,
         proxies: hy2Proxies
       });
     }
@@ -141,11 +144,7 @@ export function toClashMeta(
           regionalGroupNames.push(area.groupName);
           regionalGroups.push({
             name: area.groupName,
-            type: 'url-test',
-            url: testUrl,
-            interval: 300,
-            tolerance: 50,
-            lazy: true,
+            ...urlTestOptions,
             proxies: matchedNodes
           });
         }
@@ -155,11 +154,7 @@ export function toClashMeta(
         regionalGroupNames.push(otherName);
         regionalGroups.push({
           name: otherName,
-          type: 'url-test',
-          url: testUrl,
-          interval: 300,
-          tolerance: 50,
-          lazy: true,
+          ...urlTestOptions,
           proxies: areaNodeMap.OTHER
         });
       }
@@ -173,11 +168,7 @@ export function toClashMeta(
           regionalGroupNames.push(groupName);
           regionalGroups.push({
             name: groupName,
-            type: 'url-test',
-            url: testUrl,
-            interval: 300,
-            tolerance: 50,
-            lazy: true,
+            ...urlTestOptions,
             proxies: matchedNodes
           });
         }
@@ -190,11 +181,7 @@ export function toClashMeta(
           regionalGroupNames.push(area.groupName);
           regionalGroups.push({
             name: area.groupName,
-            type: 'url-test',
-            url: testUrl,
-            interval: 300,
-            tolerance: 50,
-            lazy: true,
+            ...urlTestOptions,
             proxies: matchedNodes
           });
         }
@@ -204,11 +191,7 @@ export function toClashMeta(
         regionalGroupNames.push(otherName);
         regionalGroups.push({
           name: otherName,
-          type: 'url-test',
-          url: testUrl,
-          interval: 300,
-          tolerance: 50,
-          lazy: true,
+          ...urlTestOptions,
           proxies: areaNodeMap.OTHER
         });
       }
@@ -222,11 +205,7 @@ export function toClashMeta(
           regionalGroupNames.push(groupName);
           regionalGroups.push({
             name: groupName,
-            type: 'url-test',
-            url: testUrl,
-            interval: 300,
-            tolerance: 50,
-            lazy: true,
+            ...urlTestOptions,
             proxies: matchedNodes
           });
         }
@@ -377,11 +356,7 @@ export function toClashMeta(
     },
     {
       name: '⚡ 自动选择',
-      type: 'url-test',
-      url: testUrl,
-      interval: 300,
-      tolerance: 50,
-      lazy: true,
+      ...urlTestOptions,
       proxies: proxyNames.length > 0 ? proxyNames : ['DIRECT']
     },
     ...featureGroups,

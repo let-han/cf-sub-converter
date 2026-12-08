@@ -2,7 +2,7 @@
 import packageJson from '../package.json';
 import { Env, ProxyNode, NodeEnvelope } from './types';
 import { parseContent } from './parser';
-import { toClashMeta, toSingBox, toSurge, toSurgeConf, toShadowrocketConf, toQuantumultX, toLoon, GroupType } from './generator';
+import { toClashMeta, toSingBox, toSurge, toSurgeConf, toShadowrocketConf, toQuantumultX, toLoon, GroupType, DEFAULT_CLASH_TEST_URL } from './generator';
 import { toRawLinks, toBase64 } from './adapters/raw';
 import { adaptNodeToTarget, normalizeTarget } from './adapters/target';
 import { adaptNodesToSingBox } from './adapters/singbox';
@@ -720,7 +720,7 @@ export default {
       let filterNotices = true;
       let preset = 'standard';
       let groupType: GroupType = 'hybrid';
-      let testUrl = 'https://cp.cloudflare.com/generate_204';
+      let testUrl = DEFAULT_CLASH_TEST_URL;
       let infoStrategy: 'first' | 'sum' | 'none' = 'first';
       let requestToken = extractRequestToken(request, url);
       let filename = 'SubConverter';
@@ -747,7 +747,7 @@ export default {
         } else if (groupParam === 'hybrid') {
           groupType = 'hybrid';
         }
-        testUrl = url.searchParams.get('test_url') || 'https://cp.cloudflare.com/generate_204';
+        testUrl = url.searchParams.get('test_url') || DEFAULT_CLASH_TEST_URL;
         filename = url.searchParams.get('filename') || 'SubConverter';
 
         const infoParam = url.searchParams.get('info_mode');
@@ -779,7 +779,7 @@ export default {
           } else if (groupParam === 'hybrid') {
             groupType = 'hybrid';
           }
-          testUrl = body.test_url || 'https://cp.cloudflare.com/generate_204';
+          testUrl = body.test_url || DEFAULT_CLASH_TEST_URL;
           if (body.info_mode) infoStrategy = body.info_mode;
           if (body.token) requestToken = body.token;
           filename = body.filename || 'SubConverter';

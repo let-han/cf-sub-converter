@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import yaml from 'js-yaml';
-import { toClashMeta, toSingBox } from '../src/generator';
+import { DEFAULT_CLASH_TEST_URL, toClashMeta, toSingBox } from '../src/generator';
 import { NodeEnvelope } from '../src/types';
 import { getRegionByNodeName, filterNodesByRegions, processNodes, ANNOUNCEMENT_NODE_REGEX } from '../src/utils';
 
@@ -57,6 +57,35 @@ describe('Area Grouping and Multi-Preset Combinations', () => {
     createMockNode('剩余流量：1019.5 GB'),
     createMockNode('套餐到期：2027-08-07')
   ];
+
+  test.each(['hybrid', 'area', 'country'] as const)(
+    'Mihomo %s generated groups require HTTP 204 only for the built-in test URL',
+    groupType => {
+      const nodes = ['01', '02', '03'].map(number => createMockNode(`香港 IPLC HY2 ${number}`));
+      const customUrl = 'https://example.com/status';
+      const defaults: any = yaml.load(toClashMeta(nodes, undefined, 'standard', undefined, groupType));
+      const customized: any = yaml.load(toClashMeta(nodes, undefined, 'standard', customUrl, groupType));
+      const defaultGroups = defaults['proxy-groups'].filter((group: any) => group.type === 'url-test');
+      const customGroups = customized['proxy-groups'].filter((group: any) => group.type === 'url-test');
+
+      expect(defaultGroups.map((group: any) => group.name)).toEqual(expect.arrayContaining([
+        '⚡ 自动选择',
+        '✈️ 专线专区',
+        '🚀 极速加速',
+        groupType === 'area' ? '🌏 亚太节点' : '🇭🇰 香港节点'
+      ]));
+      expect(customGroups).toHaveLength(defaultGroups.length);
+
+      for (const group of defaultGroups) {
+        expect(group.url).toBe(DEFAULT_CLASH_TEST_URL);
+        expect(group['expected-status']).toBe('204');
+      }
+      for (const group of customGroups) {
+        expect(group.url).toBe(customUrl);
+        expect(group).not.toHaveProperty('expected-status');
+      }
+    }
+  );
 
   test('GB traffic regex does not misclassify bandwidth notices as United Kingdom', () => {
     const noticeNode = createMockNode('剩余流量：1019.5 GB');

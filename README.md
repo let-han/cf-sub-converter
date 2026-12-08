@@ -71,7 +71,7 @@ https://your-worker.workers.dev/sub?url=https://airport.com/sub?token=xxx&target
 | `rename` | 否 | - | 节点重命名规则，格式为 `查找=替换`，多个规则逗号分隔 |
 | `emoji` | 否 | `1` | 是否自动为节点名称添加国旗/地区 Emoji |
 | `udp` | 否 | `1` | 是否为节点强制启用 UDP 转发 |
-| `test_url` | 否 | `https://cp.cloudflare.com/generate_204` | 自动测速延迟检测地址 |
+| `test_url` | 否 | `https://cp.cloudflare.com/generate_204` | 自动测速地址。Mihomo 使用内置地址时，以 HTTP 204 判定测速成功 |
 
 ---
 
