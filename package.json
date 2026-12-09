@@ -21,10 +21,7 @@
     "@types/node": "26.4.0",
     "acorn": "^8.18.0",
     "typescript": "^5.7.2",
-    "wrangler": "^4.131.2"
-  },
-  "overrides": {
-    "undici": "^7.29.1"
+    "wrangler": "^4.172.0"
   },
   "keywords": [
     "cloudflare-workers",
