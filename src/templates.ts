@@ -49,15 +49,12 @@ export const DEFAULT_CLASH_TEMPLATE = {
     'proxy-server-nameserver': ['223.5.5.5', '119.29.29.29'],
     'direct-nameserver': ['system'],
     nameserver: [
-      '223.5.5.5#DIRECT',
-      '119.29.29.29#DIRECT',
-      'https://doh.pub/dns-query#DIRECT',
-      'https://dns.alidns.com/dns-query#DIRECT'
+      'https://223.5.5.5/dns-query#DIRECT',
+      'https://1.12.12.12/dns-query#DIRECT'
     ],
     fallback: [
       'https://dns.cloudflare.com/dns-query#🚀 节点选择',
-      'https://dns.google/dns-query#🚀 节点选择',
-      'https://doh.dns.sb/dns-query#🚀 节点选择'
+      'https://dns.google/dns-query#🚀 节点选择'
     ],
     'fallback-filter': {
       geoip: true,

@@ -119,9 +119,14 @@ describe('generated routing rules', () => {
     expect(config.dns['respect-rules']).toBe(true);
     expect(config.dns['default-nameserver']).toEqual(['223.5.5.5', '119.29.29.29']);
     expect(config.dns['direct-nameserver']).toEqual(['system']);
-    expect(config.dns.nameserver.every((entry: string) => entry.endsWith('#DIRECT'))).toBe(true);
-    expect(config.dns.fallback.length).toBeGreaterThan(0);
-    expect(config.dns.fallback.every((entry: string) => entry.endsWith('#🚀 节点选择'))).toBe(true);
+    expect(config.dns.nameserver).toEqual([
+      'https://223.5.5.5/dns-query#DIRECT',
+      'https://1.12.12.12/dns-query#DIRECT'
+    ]);
+    expect(config.dns.fallback).toEqual([
+      'https://dns.cloudflare.com/dns-query#🚀 节点选择',
+      'https://dns.google/dns-query#🚀 节点选择'
+    ]);
     expect(config.dns['fake-ip-filter']).toEqual(expect.arrayContaining([
       'localhost',
       '*.local',
