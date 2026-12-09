@@ -52,6 +52,34 @@ describe('automatic subscription target detection', () => {
     }
   });
 
+  test('unknown clients falling back to Clash Meta honor group_type=area for auto and omitted target', async () => {
+    const multiNodes = [
+      'vless://b831381d-6324-4d53-ad4f-8cda48b30811@1.2.3.4:443?security=tls&type=tcp&sni=example.com#HK-01',
+      'vless://b831381d-6324-4d53-ad4f-8cda48b30811@1.2.3.5:443?security=tls&type=tcp&sni=example.com#HK-02',
+      'vless://b831381d-6324-4d53-ad4f-8cda48b30811@1.2.3.6:443?security=tls&type=tcp&sni=example.com#HK-03'
+    ].join('\n');
+
+    for (const target of ['auto', '']) {
+      const url = new URL('http://localhost/sub');
+      url.searchParams.set('url', multiNodes);
+      if (target) url.searchParams.set('target', target);
+      url.searchParams.set('group_type', 'area');
+      url.searchParams.set('token', 'test-token');
+
+      const response = await worker.fetch(
+        new Request(url, { headers: { 'User-Agent': 'UnknownClient/1.0' } }),
+        ENV,
+        CTX
+      );
+      const output = await response.text();
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Content-Type')).toContain('text/yaml');
+      expect(output).toContain('🌏 亚太节点');
+      expect(output).not.toContain('🇭🇰 香港节点');
+    }
+  });
+
   test('POST target=auto uses the request User-Agent', async () => {
     const request = new Request('http://localhost/api/convert', {
       method: 'POST',

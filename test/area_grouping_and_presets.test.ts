@@ -192,6 +192,8 @@ describe('Area Grouping and Multi-Preset Combinations', () => {
     expect(rules.some(r => r.includes('🤖 智算 AI'))).toBe(true);
     expect(rules.some(r => r.includes('openai.com'))).toBe(true);
     expect(rules.some(r => r.includes('claude.ai'))).toBe(true);
+    expect(rules).toContain('DOMAIN,aicode.googleapis.com,🤖 智算 AI');
+    expect(rules).toContain('DOMAIN,copilot-telemetry.githubusercontent.com,🤖 智算 AI');
 
     expect(rules.some(r => r.includes('🎬 国际流媒体'))).toBe(true);
     expect(rules.some(r => r.includes('youtube.com'))).toBe(true);

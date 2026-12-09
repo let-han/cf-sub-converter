@@ -33,6 +33,14 @@ describe('generated routing rules', () => {
       'DOMAIN-SUFFIX,internal,DIRECT',
       'DOMAIN-SUFFIX,home.arpa,DIRECT'
     ]);
+    expect(rules).toContain('IP-CIDR,198.18.0.0/15,REJECT,no-resolve');
+    expect(rules).toContain('IP-CIDR6,fdfe:dcba:9876::/64,REJECT,no-resolve');
+    expect(rules).toContain('IP-CIDR6,fc00::/7,DIRECT,no-resolve');
+    expect(indexOfRule(rules, 'IP-CIDR,198.18.0.0/15,REJECT,')).toBeLessThan(indexOfRule(rules, 'RULE-SET,lancidr,'));
+    expect(indexOfRule(rules, 'IP-CIDR,198.18.0.0/15,REJECT,')).toBeLessThan(indexOfRule(rules, 'GEOIP,LAN,'));
+    expect(indexOfRule(rules, 'IP-CIDR6,fdfe:dcba:9876::/64,REJECT,')).toBeLessThan(indexOfRule(rules, 'IP-CIDR6,fc00::/7,DIRECT,'));
+    expect(indexOfRule(rules, 'IP-CIDR6,fdfe:dcba:9876::/64,REJECT,')).toBeLessThan(indexOfRule(rules, 'RULE-SET,lancidr,'));
+    expect(indexOfRule(rules, 'IP-CIDR6,fdfe:dcba:9876::/64,REJECT,')).toBeLessThan(indexOfRule(rules, 'GEOIP,LAN,'));
     expect(indexOfRule(rules, 'IP-CIDR,10.0.0.0/8,')).toBeLessThan(indexOfRule(rules, 'RULE-SET,reject,'));
     expect(indexOfRule(rules, 'IP-CIDR6,fc00::/7,')).toBeLessThan(indexOfRule(rules, 'RULE-SET,reject,'));
     expect(indexOfRule(rules, 'RULE-SET,private,')).toBeLessThan(indexOfRule(rules, 'RULE-SET,reject,'));
@@ -47,6 +55,22 @@ describe('generated routing rules', () => {
       reject: {
         behavior: 'domain',
         url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ads-all.mrs'
+      },
+      icloud: {
+        behavior: 'domain',
+        url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/icloud.mrs'
+      },
+      apple: {
+        behavior: 'domain',
+        url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple.mrs'
+      },
+      google: {
+        behavior: 'domain',
+        url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs'
+      },
+      proxy: {
+        behavior: 'domain',
+        url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs'
       },
       direct: {
         behavior: 'domain',
@@ -63,6 +87,10 @@ describe('generated routing rules', () => {
       cncidr: {
         behavior: 'ipcidr',
         url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs'
+      },
+      telegramcidr: {
+        behavior: 'ipcidr',
+        url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs'
       }
     } as const;
 
@@ -77,16 +105,58 @@ describe('generated routing rules', () => {
       expect(providers[tag].path.endsWith('.mrs')).toBe(true);
       expect(indexOfRule(rules, `RULE-SET,${tag},`)).toBeGreaterThan(-1);
     }
+    expect(providers.applications).toEqual({
+      type: 'http',
+      behavior: 'classical',
+      url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt',
+      path: './ruleset/applications.yaml',
+      interval: 86400
+    });
+    expect(indexOfRule(rules, 'RULE-SET,applications,')).toBeGreaterThan(-1);
 
     expect(config.dns['use-hosts']).toBe(true);
     expect(config.dns['use-system-hosts']).toBe(true);
+    expect(config.dns['respect-rules']).toBe(true);
+    expect(config.dns['default-nameserver']).toEqual(['223.5.5.5', '119.29.29.29']);
     expect(config.dns['direct-nameserver']).toEqual(['system']);
+    expect(config.dns.nameserver.every((entry: string) => entry.endsWith('#DIRECT'))).toBe(true);
+    expect(config.dns.fallback.length).toBeGreaterThan(0);
+    expect(config.dns.fallback.every((entry: string) => entry.endsWith('#🚀 节点选择'))).toBe(true);
     expect(config.dns['fake-ip-filter']).toEqual(expect.arrayContaining([
       'localhost',
       '*.local',
       '*.lan',
-      '*.home.arpa'
+      '*.home.arpa',
+      'time.*.com',
+      'ntp.*.com',
+      '+.pool.ntp.org',
+      '+.stun.*.*',
+      '*.msftconnecttest.com',
+      '*.msftncsi.com',
+      'localhost.ptlogin2.qq.com',
+      '+.srv.nintendo.net',
+      '+.stun.playstation.net',
+      '+.xboxlive.com'
     ]));
+    expect(config.sniffer).toEqual({
+      enable: true,
+      'force-dns-mapping': true,
+      'parse-pure-ip': true,
+      'override-destination': false,
+      sniff: {
+        HTTP: {
+          ports: [80, '8080-8880'],
+          'override-destination': true
+        },
+        TLS: {
+          ports: [443, 8443]
+        },
+        QUIC: {
+          ports: [443, 8443]
+        }
+      },
+      'skip-domain': ['Mijia Cloud', '+.push.apple.com']
+    });
   });
 
   test.each(['ai', 'media'])('Mihomo %s preset keeps local/LAN rules ahead of preset overrides', preset => {
@@ -114,14 +184,18 @@ describe('generated routing rules', () => {
       'IP-CIDR,10.0.0.0/8,DIRECT,no-resolve',
       'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
       'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',
-      'IP-CIDR,198.18.0.0/15,DIRECT,no-resolve',
+      'IP-CIDR,198.18.0.0/15,REJECT,no-resolve',
       'IP-CIDR,224.0.0.0/3,DIRECT,no-resolve',
+      'IP-CIDR6,fdfe:dcba:9876::/64,REJECT,no-resolve',
       'IP-CIDR6,fc00::/7,DIRECT,no-resolve',
       'IP-CIDR6,ff00::/8,DIRECT,no-resolve',
       'DOMAIN-SUFFIX,cn,DIRECT',
       'GEOSITE,CN,DIRECT',
       'GEOIP,CN,DIRECT'
     ]));
+    expect(indexOfRule(rules, 'IP-CIDR6,fdfe:dcba:9876::/64,REJECT,')).toBeLessThan(
+      indexOfRule(rules, 'IP-CIDR6,fc00::/7,DIRECT,')
+    );
     expect(rules.at(-1)).toBe('MATCH,🚀 节点选择');
   });
 

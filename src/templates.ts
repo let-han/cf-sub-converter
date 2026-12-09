@@ -17,6 +17,7 @@ export const DEFAULT_CLASH_TEMPLATE = {
     ipv6: true,
     'use-hosts': true,
     'use-system-hosts': true,
+    'respect-rules': true,
     'enhanced-mode': 'fake-ip',
     'fake-ip-range': '198.18.0.1/16',
     'fake-ip-filter': [
@@ -25,27 +26,63 @@ export const DEFAULT_CLASH_TEMPLATE = {
       '*.lan',
       '*.localdomain',
       '*.internal',
-      '*.home.arpa'
+      '*.home.arpa',
+      'time.*.com',
+      'time.*.gov',
+      'time.*.edu.cn',
+      'time.*.apple.com',
+      'ntp.*.com',
+      '+.pool.ntp.org',
+      '+.stun.*.*',
+      '+.stun.*.*.*',
+      '+.stun.*.*.*.*',
+      '*.msftconnecttest.com',
+      '*.msftncsi.com',
+      'dns.msftncsi.com',
+      'localhost.ptlogin2.qq.com',
+      '+.srv.nintendo.net',
+      '+.stun.playstation.net',
+      'xbox.*.microsoft.com',
+      '+.xboxlive.com'
     ],
-    'default-nameserver': ['223.5.5.5', '119.29.29.29', '1.1.1.1'],
+    'default-nameserver': ['223.5.5.5', '119.29.29.29'],
     'proxy-server-nameserver': ['223.5.5.5', '119.29.29.29'],
     'direct-nameserver': ['system'],
     nameserver: [
-      '223.5.5.5',
-      '119.29.29.29',
-      'https://doh.pub/dns-query',
-      'https://dns.alidns.com/dns-query'
+      '223.5.5.5#DIRECT',
+      '119.29.29.29#DIRECT',
+      'https://doh.pub/dns-query#DIRECT',
+      'https://dns.alidns.com/dns-query#DIRECT'
     ],
     fallback: [
-      'https://doh.dns.sb/dns-query',
-      'https://dns.cloudflare.com/dns-query',
-      'https://dns.google/dns-query'
+      'https://dns.cloudflare.com/dns-query#🚀 节点选择',
+      'https://dns.google/dns-query#🚀 节点选择',
+      'https://doh.dns.sb/dns-query#🚀 节点选择'
     ],
     'fallback-filter': {
       geoip: true,
       'geoip-code': 'CN',
       ipcidr: ['240.0.0.0/4', '0.0.0.0/32']
     }
+  },
+  sniffer: {
+    enable: true,
+    'force-dns-mapping': true,
+    'parse-pure-ip': true,
+    'override-destination': false,
+    sniff: {
+      HTTP: {
+        ports: [80, '8080-8880'],
+        'override-destination': true
+      },
+      TLS: {
+        ports: [443, 8443]
+      },
+      QUIC: {
+        ports: [443, 8443]
+      }
+    },
+    'skip-domain': ['Mijia Cloud', '+.push.apple.com']
   },
   // Mihomo 自上而下首条命中：本地/LAN 必须保持在预设与代理规则之前。
   rules: [
@@ -63,9 +100,10 @@ export const DEFAULT_CLASH_TEMPLATE = {
     'IP-CIDR,169.254.0.0/16,DIRECT,no-resolve',
     'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
     'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',
-    'IP-CIDR,198.18.0.0/15,DIRECT,no-resolve',
+    'IP-CIDR,198.18.0.0/15,REJECT,no-resolve',
     'IP-CIDR,224.0.0.0/3,DIRECT,no-resolve',
     'IP-CIDR6,::1/128,DIRECT,no-resolve',
+    'IP-CIDR6,fdfe:dcba:9876::/64,REJECT,no-resolve',
     'IP-CIDR6,fc00::/7,DIRECT,no-resolve',
     'IP-CIDR6,fe80::/10,DIRECT,no-resolve',
     'IP-CIDR6,ff00::/8,DIRECT,no-resolve',
@@ -97,29 +135,33 @@ export const DEFAULT_CLASH_TEMPLATE = {
     icloud: {
       type: 'http',
       behavior: 'domain',
-      url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/icloud.txt',
-      path: './ruleset/icloud.yaml',
+      format: 'mrs',
+      url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/icloud.mrs',
+      path: './ruleset/metacubex-geosite-icloud.mrs',
       interval: 86400
     },
     apple: {
       type: 'http',
       behavior: 'domain',
-      url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/apple.txt',
-      path: './ruleset/apple.yaml',
+      format: 'mrs',
+      url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple.mrs',
+      path: './ruleset/metacubex-geosite-apple.mrs',
       interval: 86400
     },
     google: {
       type: 'http',
       behavior: 'domain',
-      url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/google.txt',
-      path: './ruleset/google.yaml',
+      format: 'mrs',
+      url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs',
+      path: './ruleset/metacubex-geosite-google.mrs',
       interval: 86400
     },
     proxy: {
       type: 'http',
       behavior: 'domain',
-      url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/proxy.txt',
-      path: './ruleset/proxy.yaml',
+      format: 'mrs',
+      url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs',
+      path: './ruleset/metacubex-geosite-geolocation-not-cn.mrs',
       interval: 86400
     },
     direct: {
@@ -164,8 +206,9 @@ export const DEFAULT_CLASH_TEMPLATE = {
     telegramcidr: {
       type: 'http',
       behavior: 'ipcidr',
-      url: 'https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/telegramcidr.txt',
-      path: './ruleset/telegramcidr.yaml',
+      format: 'mrs',
+      url: 'https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs',
+      path: './ruleset/metacubex-geoip-telegram.mrs',
       interval: 86400
     }
   }

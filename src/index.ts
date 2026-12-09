@@ -1000,7 +1000,7 @@ export default {
         }
 
         // 默认返回 Clash Meta
-        const defaultOutput = toClashMeta(processedNodes, undefined, preset, testUrl);
+        const defaultOutput = toClashMeta(processedNodes, undefined, preset, testUrl, groupType);
         responseHeaders['Content-Type'] = 'text/yaml; charset=utf-8';
         responseHeaders['Content-Disposition'] = formatContentDisposition(filename, 'yaml');
         return new Response(defaultOutput, { headers: responseHeaders });
