@@ -118,7 +118,7 @@ describe('generated routing rules', () => {
     expect(config.dns['use-system-hosts']).toBe(true);
     expect(config.dns['respect-rules']).toBe(true);
     expect(config.dns['default-nameserver']).toEqual(['223.5.5.5', '119.29.29.29']);
-    expect(config.dns['direct-nameserver']).toEqual(['system']);
+    expect(config.dns).not.toHaveProperty('direct-nameserver');
     expect(config.dns.nameserver).toEqual([
       'https://223.5.5.5/dns-query#DIRECT',
       'https://1.12.12.12/dns-query#DIRECT'

@@ -47,7 +47,6 @@ export const DEFAULT_CLASH_TEMPLATE = {
     ],
     'default-nameserver': ['223.5.5.5', '119.29.29.29'],
     'proxy-server-nameserver': ['223.5.5.5', '119.29.29.29'],
-    'direct-nameserver': ['system'],
     nameserver: [
       'https://223.5.5.5/dns-query#DIRECT',
       'https://1.12.12.12/dns-query#DIRECT'
