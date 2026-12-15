@@ -2,7 +2,7 @@
 
 基于 **Cloudflare Workers** 的轻量、高安全性 Serverless 订阅转换服务，专为个人私有部署设计。
 
-[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/han-ava/cf-sub-converter)
+[![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/let-han/cf-sub-converter)
 
 ---
 
@@ -33,7 +33,7 @@
 ### 方式二：Wrangler 命令行部署
 
 ```bash
-git clone https://github.com/han-ava/cf-sub-converter.git
+git clone https://github.com/let-han/cf-sub-converter.git
 cd cf-sub-converter
 bun install # 或 npm install
 
@@ -72,6 +72,12 @@ https://your-worker.workers.dev/sub?url=https://airport.com/sub?token=xxx&target
 | `emoji` | 否 | `1` | 是否自动为节点名称添加国旗/地区 Emoji |
 | `udp` | 否 | `1` | 是否为节点强制启用 UDP 转发 |
 | `test_url` | 否 | `https://cp.cloudflare.com/generate_204` | 自动测速地址。Mihomo 使用内置地址时，以 HTTP 204 判定测速成功 |
+
+### Mihomo 分流与内网 DNS
+
+启用 `ai` 预设后，T3 Code 的 `t3.codes` 及其子域名（含 `clerk.t3.codes`）会走「🤖 智算 AI」策略组。默认的 `standard` 预设不添加这条规则。
+
+如果内网域名依赖 DHCP 下发的 DNS，请保留客户端的定向解析脚本。用 `nameserver-policy` 将内网后缀指向对应网卡的 DHCP DNS，并在 `fake-ip-filter` 中排除该后缀。单独设置 `fake-ip-filter` 只能排除虚拟地址，无法指定解析服务器。
 
 ---
 

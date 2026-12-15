@@ -246,6 +246,7 @@ export function toClashMeta(
       'DOMAIN,copilot.cloud.microsoft,🤖 智算 AI',
       'DOMAIN-SUFFIX,groq.com,🤖 智算 AI',
       'DOMAIN-SUFFIX,meta.ai,🤖 智算 AI',
+      'DOMAIN-SUFFIX,t3.codes,🤖 智算 AI',
       'DOMAIN-SUFFIX,antigravity.google,🤖 智算 AI',
       'DOMAIN-SUFFIX,antigravity-unleash.goog,🤖 智算 AI',
       'DOMAIN,antigravity-cli-auto-updater-974169037036.us-central1.run.app,🤖 智算 AI',
